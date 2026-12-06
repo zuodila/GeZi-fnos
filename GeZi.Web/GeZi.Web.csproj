@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>gezi-web</AssemblyName>
+    <RootNamespace>GeZi.Web</RootNamespace>
+    <NoWarn>SYSLIB0014;CS0618;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../GeZi.DownloadEngine/GeZi.DownloadEngine.csproj" />
+    <ProjectReference Include="../GeZi.Core/GeZi.Core.csproj" />
+    <ProjectReference Include="../GeZi.Providers/GeZi.Providers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="index.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="logo.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

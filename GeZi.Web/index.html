@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAFBFD">
+<title>鸽子下载</title>
+<style>
+/* ============================================================
+   设计令牌 —— 与 GeZi 原版 Colors.Light.xaml / Colors.Dark.xaml 逐键对应
+   浅色不是简单反色：深色界面靠明度层次表达层级，不靠描边。
+   ============================================================ */
+:root{
+  --app-bg:#EBEEF5; --surface:#FFFFFF; --surface-alt:#F9FAFC; --surface-sunken:#F1F3F8;
+  --dialog:#F6F8FC;
+  --primary:#4F6BED; --primary-light:#EEF1FE; --primary-soft:#DDE3FB;
+  --success:#10B981; --warning:#F59E0B; --warning-light:#FEF3E0;
+  --danger:#EF4444; --danger-light:#FDECEC;
+  --text:#1F2430; --text-2:#6B7280; --text-3:#7B8496; --on-primary:#FFFFFF;
+  --solid-bg:#1F2430; --solid-fg:#FFFFFF; --solid-hover:#2C3240;
+  --border:#DDE1EA; --border-strong:#C8CEDC;
+  --titlebar:#FAFBFD; --titlebar-hover:#EDEFF5;
+  --scroll-thumb:#C7CDD6; --scroll-thumb-hover:#9CA3AF;
+  --hover:rgba(31,36,48,.04);
+  --shadow:0 1px 2px rgba(31,36,48,.055), 0 6px 20px rgba(31,36,48,.045);
+  --shadow-strong:0 4px 12px rgba(31,36,48,.08), 0 18px 48px rgba(31,36,48,.10);
+  --overlay:rgba(15,20,30,.36);
+  --radius-card:12px; --radius-btn:8px; --radius-input:10px; --radius-nav:8px; --radius-badge:6px;
+  --font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:Consolas,"SF Mono",ui-monospace,Menlo,monospace;
+}
+html[data-theme="dark"]{
+  --app-bg:#1A1D23; --surface:#22262E; --surface-alt:#282D36; --surface-sunken:#15181D;
+  --dialog:#1F232B;
+  --primary:#5B74F0; --primary-light:#232A47; --primary-soft:#2C3556;
+  --success:#10B981; --warning:#F59E0B; --warning-light:#33280F;
+  --danger:#EF4444; --danger-light:#3A1D1F;
+  --text:#E8EAF0; --text-2:#A8B0C0; --text-3:#8A93A6; --on-primary:#FFFFFF;
+  --solid-bg:#E8EAF0; --solid-fg:#1A1D23; --solid-hover:#F2F4F8;
+  --border:#333844; --border-strong:#454C5C;
+  --titlebar:#1E222A; --titlebar-hover:#2C313B;
+  --scroll-thumb:#454C5C; --scroll-thumb-hover:#5A6274;
+  --hover:rgba(232,234,240,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.28), 0 6px 20px rgba(0,0,0,.22);
+  --shadow-strong:0 4px 12px rgba(0,0,0,.36), 0 18px 48px rgba(0,0,0,.42);
+  --overlay:rgba(0,0,0,.62);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);font-size:13px;color:var(--text);background:var(--app-bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow:hidden;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:14px;height:14px}
+.ic.lg{width:18px;height:18px}
+.hidden{display:none !important}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover)}
+
+/* ================= 外框 ================= */
+#app{height:100dvh;display:flex;flex-direction:column;background:var(--app-bg)}
+
+/* 标题栏 36px，与原版 WindowChrome CaptionHeight=36 一致 */
+.titlebar{
+  height:36px;flex:none;display:flex;align-items:center;gap:10px;
+  padding:0 8px 0 14px;background:var(--titlebar);
+  border-bottom:1px solid var(--border);
+}
+.tb-menu{display:none;width:28px;height:28px;border-radius:6px;align-items:center;justify-content:center;color:var(--text-2)}
+.tb-menu:hover{background:var(--titlebar-hover)}
+.tb-title{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.2px}
+.tb-spacer{flex:1}
+.tb-tag{
+  font-size:11px;color:var(--text-3);padding:2px 7px;border-radius:var(--radius-badge);
+  background:var(--surface-sunken);margin-right:4px;
+}
+.tb-btn{
+  width:30px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--text-2);transition:background .12s;
+}
+.tb-btn:hover{background:var(--titlebar-hover);color:var(--text)}
+
+.body{flex:1;display:flex;min-height:0}
+
+/* ================= 侧栏 220px（底色差分隔，不画硬线） ================= */
+.sidebar{
+  width:220px;flex:none;background:var(--surface);display:flex;flex-direction:column;min-height:0;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 20px 14px}
+.brand img{width:30px;height:30px;object-fit:contain;flex:none}
+.brand-t{font-size:14px;font-weight:600;color:var(--text);line-height:1.25}
+.brand-s{font-size:11px;color:var(--text-3);line-height:1.4;margin-top:1px}
+
+.nav{padding:4px 12px 0;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.nav-item{
+  position:relative;display:flex;align-items:center;gap:11px;
+  padding:10px 14px;border-radius:var(--radius-nav);
+  font-size:13.5px;color:var(--text-2);cursor:pointer;
+  transition:background .15s ease, color .12s;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:var(--surface-alt)}
+.nav-item.active{background:var(--surface-sunken);color:var(--text);font-weight:600}
+.nav-item.active::before{
+  content:"";position:absolute;left:2px;top:7px;bottom:7px;width:3px;border-radius:2px;
+  background:var(--text);
+}
+.nav-item .ic{stroke-width:1.9}
+.nav-badge{
+  margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:600;
+  display:none;align-items:center;justify-content:center;
+  font-family:var(--mono);
+}
+.nav-badge.show{display:flex}
+
+/* 小贴士卡（原版左下角 TipHost） */
+.tip-card{
+  margin:0 12px 12px 15px;padding:10px 10px 12px 12px;
+  background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:10px;
+}
+.tip-head{display:flex;align-items:center;gap:5px;color:var(--text-3);font-size:11px;font-weight:600}
+.tip-head .ic{width:12px;height:12px;stroke-width:1.6}
+.tip-text{margin-top:7px;font-size:12px;line-height:18px;color:var(--text-2);min-height:36px}
+.tip-foot{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.tip-dots{display:flex;gap:4px;align-items:center}
+.tip-dot{width:4px;height:4px;border-radius:2px;background:var(--border-strong);transition:all .2s}
+.tip-dot.on{width:12px;background:var(--text-3)}
+.tip-next{
+  width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--text-3);
+}
+.tip-next:hover{background:var(--surface-sunken);color:var(--text-2)}
+.tip-next .ic{width:12px;height:12px;stroke-width:1.8}
+
+/* ================= 内容区 ================= */
+.content{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;background:var(--app-bg)}
+.content-inner{max-width:1120px;margin:0 auto;padding:24px}
+.page{display:none}
+.page.on{display:block;animation:pageIn .18s ease-out}
+@keyframes pageIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+
+.page-head{margin-bottom:20px}
+.page-head h1{font-size:20px;font-weight:600;color:var(--text);letter-spacing:.2px}
+.page-head p{font-size:12px;color:var(--text-3);margin-top:3px;line-height:1.5}
+
+/* 卡片 */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);
+  padding:18px;box-shadow:var(--shadow);
+}
+.card + .card{margin-top:16px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.card-title .ic{color:var(--text-3);width:15px;height:15px;stroke-width:1.8}
+.card-desc{font-size:12px;color:var(--text-3);margin-top:6px;line-height:1.55}
+
+/* 分段控件 */
+.segmented{
+  position:relative;display:inline-flex;padding:3px;background:var(--surface-sunken);
+  border-radius:var(--radius-btn);margin-bottom:12px;
+}
+.seg-thumb{
+  position:absolute;top:3px;bottom:3px;left:3px;border-radius:6px;background:var(--surface);
+  box-shadow:0 1px 2px rgba(31,36,48,.10);transition:transform .18s cubic-bezier(.33,1,.68,1),width .18s cubic-bezier(.33,1,.68,1);
+}
+.seg{
+  position:relative;z-index:1;padding:7px 18px;border-radius:6px;font-size:13px;
+  color:var(--text-2);transition:color .12s;white-space:nowrap;
+}
+.seg.on{color:var(--text);font-weight:600}
+
+/* 输入行 */
+.input-row{display:flex;align-items:center;gap:14px}
+.field{position:relative;display:flex;align-items:center;min-width:0}
+.field.grow{flex:1}
+.field input{
+  width:100%;height:42px;border-radius:var(--radius-input);
+  border:1px solid var(--border);background:var(--surface);padding:0 12px;
+  font-size:13px;color:var(--text);outline:none;transition:border-color .14s, background .14s;
+}
+.field input::placeholder{color:var(--text-3)}
+.field.sunken input{background:var(--surface-sunken);border-color:transparent}
+.field.sunken input:focus{background:var(--surface-sunken)}
+.field input:focus{border-color:var(--border-strong)}
+.field.pass{width:130px;flex:none}
+.field.with-btn input{padding-right:34px}
+.field-btn{
+  position:absolute;right:8px;width:24px;height:24px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:var(--text-3);
+}
+.field-btn:hover{background:var(--surface-alt);color:var(--text-2)}
+.field-btn .ic{width:13px;height:13px}
+.share-card:focus-within{border-color:var(--border-strong)}
+
+/* 按钮 */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:34px;padding:0 16px;border-radius:var(--radius-btn);
+  font-size:13px;font-weight:500;white-space:nowrap;
+  transition:background .13s, opacity .13s, border-color .13s, transform .06s;
+}
+.btn:active{transform:translateY(.5px)}
+.btn.primary{background:var(--solid-bg);color:var(--solid-fg);font-weight:600}
+.btn.primary:hover{background:var(--solid-hover)}
+.btn.secondary{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:0 15px}
+.btn.secondary:hover{background:var(--surface-alt);border-color:var(--border-strong)}
+.btn.ghost{background:transparent;color:var(--text-2);padding:0 10px;height:28px;font-size:12px}
+.btn.ghost:hover{background:var(--surface-alt);color:var(--text)}
+.btn.lg{height:42px;padding:0 24px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn .ic{width:14px;height:14px;stroke-width:2}
+
+/* 路径条 */
+.pathbar{display:none;align-items:center;gap:6px;margin:14px 0 12px;min-height:26px}
+.pathbar.show{display:flex}
+.crumb{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;
+  font-size:12px;color:var(--text-2);max-width:220px;overflow:hidden;
+}
+.crumb:hover{background:var(--surface-alt)}
+.crumb .ic{width:14px;height:14px;stroke-width:1.8;color:var(--text-3)}
+.crumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumb.cur{color:var(--text);font-weight:600}
+.crumb-sep{color:var(--text-3);font-size:11px;flex:none}
+.crumb-home{color:var(--text-2)}
+.back-btn{
+  width:26px;height:26px;border-radius:6px;display:none;align-items:center;justify-content:center;
+  color:var(--text-2);flex:none;
+}
+.back-btn.show{display:flex}
+.back-btn:hover{background:var(--surface-alt)}
+
+/* 列表卡 */
+.list-card{padding:6px;display:flex;flex-direction:column;min-height:300px}
+.filelist{flex:1;display:flex;flex-direction:column}
+
+/* 文件行 */
+.frow{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;
+  cursor:pointer;transition:background .12s;min-height:40px;
+}
+.frow:hover{background:var(--surface-alt)}
+.frow.sel{background:var(--primary-light)}
+.frow .fico{width:16px;height:16px;flex:none;stroke-width:1.8}
+.frow .fname{
+  flex:1;min-width:0;font-size:13px;color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.frow .fsize{font-size:12px;color:var(--text-3);flex:none;font-family:var(--mono)}
+.frow .chev{width:14px;height:14px;color:var(--text-3);flex:none;stroke-width:1.8}
+.chk{
+  width:15px;height:15px;flex:none;border-radius:4px;border:1.5px solid var(--border-strong);
+  display:flex;align-items:center;justify-content:center;color:#fff;transition:all .12s;
+}
+.chk .ic{width:10px;height:10px;stroke-width:3;opacity:0}
+.frow.sel .chk{background:var(--primary);border-color:var(--primary)}
+.frow.sel .chk .ic{opacity:1}
+.chk-space{width:15px;flex:none}
+.chk{cursor:pointer}
+.savebar-path{font-family:var(--mono);font-size:12px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow.busy{opacity:.65}
+.frow.busy .fname{color:var(--text-3)}
+
+/* 空状态（Notion 式三级层级） */
+.empty{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;text-align:center;min-height:280px;
+}
+.empty .ic{width:56px;height:56px;color:var(--primary-soft);stroke-width:1.4;margin-bottom:16px}
+html[data-theme="dark"] .empty .ic{color:var(--text-3);opacity:.55}
+.empty b{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.empty p{font-size:12px;color:var(--text-3);line-height:1.6;max-width:320px}
+
+/* 底部操作区（靠右，用留白分隔不画线） */
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+
+/* ================= 任务行 ================= */
+.task-list{display:flex;flex-direction:column}
+.task-item{padding:12px 10px;border-bottom:1px solid var(--surface-sunken);border-radius:8px}
+.task-item:last-child{border-bottom:0}
+.task-item:hover{background:var(--surface-alt)}
+.task-top{display:flex;align-items:center;gap:0;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none;margin-right:9px;background:var(--text-3)}
+.dot.running{background:var(--text)}
+.dot.done{background:var(--success)}
+.dot.failed{background:var(--danger)}
+.dot.paused{background:var(--warning)}
+.dot.canceled{background:var(--text-3);opacity:.6}
+.dot.queued{background:var(--text-3)}
+.task-name{
+  font-size:13px;font-weight:600;color:var(--text);min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.task-speed{
+  font-size:12px;font-weight:600;color:var(--text);margin-left:12px;min-width:92px;
+  text-align:right;flex:none;
+}
+.task-state{font-size:12px;color:var(--text-2);margin-left:10px;flex:none;min-width:52px}
+.task-actions{margin-left:auto;display:flex;align-items:center;gap:2px;flex:none}
+.iconbtn{
+  width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  color:var(--text-2);
+}
+.iconbtn:hover{background:var(--surface-sunken);color:var(--text)}
+.iconbtn.danger:hover{background:var(--danger-light);color:var(--danger)}
+.iconbtn .ic{width:14px;height:14px;stroke-width:1.9}
+
+.task-bottom{display:flex;align-items:center;gap:0;margin:8px 0 0 16px}
+.lanes{display:flex;gap:2px;flex:none;width:116px;margin-right:8px}
+.lane{width:4px;height:8px;border-radius:1px;background:var(--border)}
+.lane.on{background:var(--text-2)}
+.lane-text{font-size:11px;color:var(--text-3);min-width:92px;text-align:right;margin-right:12px;flex:none}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--surface-sunken);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--success);transition:width .35s ease}
+.bar.fail i{background:var(--danger)}
+.task-meta{display:flex;align-items:center;min-width:200px;justify-content:flex-end;margin-left:12px;flex:none}
+.done-text{font-size:12px;color:var(--text-3);font-family:var(--mono)}
+.pct{font-size:12px;color:var(--text);margin-left:14px;min-width:52px;text-align:right}
+.task-err{
+  margin:6px 0 0 16px;font-size:12px;color:var(--danger);line-height:1.5;
+  overflow:hidden;text-overflow:ellipsis;
+}
+
+/* 任务筛选 */
+.filter-row{display:flex;align-items:center;gap:4px;margin-bottom:14px;position:relative}
+.filter-tabs{position:relative;display:flex;gap:4px}
+.ftab{
+  position:relative;padding:7px 12px 9px;font-size:13px;color:var(--text-2);
+  border-radius:6px 6px 0 0;
+}
+.ftab:hover{color:var(--text);background:var(--surface-alt)}
+.ftab.on{color:var(--text);font-weight:600}
+.filter-thumb{
+  position:absolute;bottom:0;height:2px;border-radius:1px;background:var(--text);
+  transition:transform .2s cubic-bezier(.33,1,.68,1), width .2s cubic-bezier(.33,1,.68,1);
+}
+.filter-count{font-size:11px;color:var(--text-3);margin-left:6px;font-family:var(--mono)}
+.filter-right{margin-left:auto;display:flex;gap:6px}
+
+/* ================= 账号页 ================= */
+.pan{
+  display:flex;gap:18px;padding:16px 0;border-top:1px solid var(--border);
+}
+.pan:first-of-type{border-top:0;padding-top:4px}
+.pan-left{width:150px;flex:none}
+.pan-name{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+.pan-mark{width:8px;height:8px;border-radius:2px;background:var(--text-3)}
+.pan-mark.q{background:#6E7BEA}.pan-mark.u{background:#F59E0B}.pan-mark.a{background:#5B8FF9}.pan-mark.x{background:#22B8CF}
+.pan-hint{font-size:11px;color:var(--text-3);margin-top:6px;line-height:1.5}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 7px;
+  border-radius:var(--radius-badge);background:var(--surface-sunken);color:var(--text-3);
+}
+.badge.on{background:var(--primary-light);color:var(--primary)}
+.badge.bad{background:rgba(197,59,59,.1);color:#c53b3b}
+.badge .ic{width:10px;height:10px;stroke-width:2.5}
+.pan-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.pan-right .field input{height:38px;font-size:12.5px}
+.pan-adv{display:none;flex-direction:column;gap:8px}
+.pan-adv.show{display:flex}
+.pan-tools{display:flex;align-items:center;gap:8px;margin-top:2px}
+.link-btn{font-size:11px;color:var(--text-2);display:inline-flex;align-items:center;gap:4px}
+.link-btn:hover{color:var(--text)}
+.link-btn .ic{width:12px;height:12px;stroke-width:1.9}
+.howto{display:none;font-size:11.5px;color:var(--text-3);line-height:1.7;background:var(--surface-alt);
+  border-radius:8px;padding:9px 11px;border:1px solid var(--border)}
+.howto.show{display:block}
+.howto code{font-family:var(--mono);font-size:11px;background:var(--surface-sunken);padding:1px 4px;border-radius:4px;color:var(--text-2)}
+
+/* ================= 设置页 ================= */
+.setting-row{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--border)}
+.setting-row:first-of-type{border-top:0;padding-top:2px}
+.setting-main{flex:1;min-width:0}
+.setting-name{font-size:13px;color:var(--text);font-weight:500}
+.setting-desc{font-size:11.5px;color:var(--text-3);margin-top:4px;line-height:1.55}
+.num-input{
+  width:96px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface);
+  padding:0 10px;font-size:13px;font-family:var(--mono);text-align:center;outline:none;
+}
+.num-input:focus{border-color:var(--border-strong)}
+.text-input{
+  width:230px;height:34px;border-radius:8px;border:1px solid var(--border);background:var(--surface);
+  padding:0 10px;font-size:12.5px;outline:none;transition:border-color .14s;
+}
+.text-input:focus{border-color:var(--border-strong)}
+.text-input::placeholder{color:var(--text-3)}
+.dir-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  font-size:11.5px;padding:3px 8px;border-radius:var(--radius-badge);background:var(--surface-sunken);
+  color:var(--text-2);border:1px solid transparent;
+}
+.chip:hover{border-color:var(--border-strong);color:var(--text)}
+.chip.on{background:var(--primary-light);color:var(--primary)}
+.savebar{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--text-3);flex-wrap:wrap}
+.savebar .ic{width:14px;height:14px;stroke-width:1.8}
+.savebar select{
+  height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface);
+  padding:0 6px;font-size:12px;color:var(--text);outline:none;max-width:240px;
+}
+.savebar select:focus{border-color:var(--border-strong)}
+.about-head{display:flex;align-items:center;gap:12px}
+.about-head img{width:40px;height:40px}
+.about-t{font-size:14px;font-weight:600}
+.about-s{font-size:11.5px;color:var(--text-3);margin-top:3px}
+.kv{display:flex;gap:10px;font-size:12px;padding:6px 0}
+.kv b{width:76px;flex:none;color:var(--text-3);font-weight:400}
+.kv span{color:var(--text-2);min-width:0;word-break:break-all}
+pre.log{
+  margin-top:12px;background:var(--surface-sunken);border:1px solid var(--border);border-radius:10px;
+  padding:12px;font-family:var(--mono);font-size:11.5px;line-height:1.65;color:var(--text-2);
+  max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all;display:none;
+}
+pre.log.show{display:block}
+
+/* 文件页 */
+.fitem{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:8px;border-bottom:1px solid var(--surface-sunken)}
+.fitem:last-child{border-bottom:0}
+.fitem:hover{background:var(--surface-alt)}
+.fitem .ico{width:18px;height:18px;flex:none;stroke-width:1.7}
+.fitem-main{flex:1;min-width:0}
+.fitem-name{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem-sub{font-size:11px;color:var(--text-3);margin-top:2px;font-family:var(--mono)}
+.fitem .btn{height:28px;font-size:12px;padding:0 12px}
+
+/* 提示条 */
+.banner{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:16px;
+  background:var(--warning-light);border:1px solid rgba(245,158,11,.28);border-radius:10px;
+  font-size:12px;color:var(--text-2);
+}
+.banner .ic{color:var(--warning);width:15px;height:15px;flex:none}
+.banner b{color:var(--text);font-weight:600}
+.banner .btn{margin-left:auto;height:26px;font-size:11.5px;padding:0 10px;background:transparent;
+  color:var(--text);border:1px solid rgba(245,158,11,.4)}
+
+/* 提交结果条：失败原因留在页面上，不靠一闪而过的 toast。
+   「点下载没反应」就是因为原来只有 2.4 秒的 toast，错误信息根本看不清。 */
+.notice{
+  display:none;align-items:flex-start;gap:10px;margin-top:18px;padding:11px 12px;
+  border:1px solid var(--border);border-radius:10px;background:var(--surface-alt);
+  font-size:12.5px;line-height:1.55;
+}
+.notice.show{display:flex}
+.notice .ic{width:15px;height:15px;margin-top:1px;color:var(--text-2)}
+.notice.bad{border-color:rgba(239,68,68,.32);background:var(--danger-light)}
+.notice.bad .ic{color:var(--danger)}
+.notice.ok{border-color:rgba(16,185,129,.32);background:rgba(16,185,129,.1)}
+.notice.ok .ic{color:var(--success)}
+.notice-body{flex:1;min-width:0}
+.notice-body b{display:block;margin-bottom:2px;font-weight:600;color:var(--text)}
+.notice-body span{color:var(--text-2);word-break:break-word}
+.notice .btn{flex:none;height:26px;font-size:11.5px;padding:0 10px;background:transparent;
+  color:var(--text);border:1px solid var(--border-strong)}
+.notice .iconbtn{width:24px;height:24px}
+
+/* 磁力页说明卡：这页只有一行输入，没有说明会显得空且无从下手 */
+.magnet-tip{margin-top:18px;padding:16px 18px}
+.mt-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--text)}
+.mt-head .ic{width:15px;height:15px;color:var(--primary);flex:none}
+.mt-list{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.mt-list li{font-size:12px;line-height:1.65;color:var(--text-2)}
+.mt-list li b{color:var(--text);font-weight:600}
+.mt-list code{font-family:var(--mono);font-size:11px;padding:1px 5px;border-radius:4px;
+  background:var(--surface-sunken);color:var(--text-2)}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+  background:var(--dialog);border:1px solid var(--border-strong);color:var(--text);
+  padding:9px 16px;border-radius:10px;font-size:12.5px;box-shadow:var(--shadow-strong);
+  opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:80;max-width:86vw;
+  text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 弹窗（原版 AppDialog / OverlayColor） */
+.modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:90;padding:24px}
+.modal.show{display:flex}
+.dialog{
+  width:min(620px,100%);max-height:80vh;background:var(--dialog);border:1px solid var(--border);
+  border-radius:14px;box-shadow:var(--shadow-strong);display:flex;flex-direction:column;overflow:hidden;
+}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}
+.dlg-head h3{font-size:14px;font-weight:600;flex:1}
+.dlg-body{padding:8px 10px;overflow:auto}
+.dlg-body .linkrow{padding:10px 8px;border-bottom:1px solid var(--surface-sunken)}
+.dlg-body .linkrow:last-child{border-bottom:0}
+.linkrow-name{font-size:12.5px;color:var(--text);display:flex;align-items:center;gap:8px}
+.linkrow-url{
+  font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:5px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dlg-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* 扫码登录弹窗 */
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:22px 18px 8px}
+.qr-box{
+  width:240px;height:240px;background:#FFFFFF;border-radius:12px;padding:10px;
+  border:1px solid var(--border);box-shadow:0 2px 8px rgba(31,36,48,.06);
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;
+}
+.qr-box svg{display:block;width:100%;height:100%}
+.qr-box.dim svg{opacity:.12;filter:blur(1px)}
+.qr-mask{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;text-align:center;padding:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(1px);
+}
+.qr-box.dim .qr-mask{display:flex}
+.qr-mask b{font-size:13px;color:#1F2430}
+.qr-mask p{font-size:11.5px;color:#6B7280;line-height:1.5}
+.qr-loading{font-size:12px;color:#7B8496}
+.qr-status{display:flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;color:var(--text-2);min-height:20px;text-align:center}
+.qr-status .dot{margin:0;width:7px;height:7px}
+.qr-status.done{color:var(--success)}
+.qr-status.done .dot{background:var(--success)}
+.qr-status.error{color:var(--danger)}
+.qr-status.error .dot{background:var(--danger)}
+.qr-status.expired{color:var(--warning)}
+.qr-status.expired .dot{background:var(--warning)}
+.qr-hint{font-size:11.5px;color:var(--text-3);margin-top:6px;text-align:center;line-height:1.6}
+
+/* 遮罩（移动端侧栏） */
+#scrim{position:fixed;inset:36px 0 0 0;background:var(--overlay);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+#scrim.show{opacity:1;pointer-events:auto}
+
+/* ================= 响应式 ================= */
+@media (max-width:860px){
+  .sidebar{
+    position:fixed;left:0;top:36px;bottom:0;z-index:50;transform:translateX(-100%);
+    transition:transform .22s cubic-bezier(.33,1,.68,1);
+    box-shadow:var(--shadow-strong);width:264px;
+  }
+  .sidebar.open{transform:none}
+  .tb-menu{display:flex}
+  .content-inner{padding:16px 14px 28px}
+  .page-head h1{font-size:18px}
+  .page-head{margin-bottom:16px}
+  .input-row{flex-wrap:wrap;gap:10px}
+  .field.grow{flex:1 1 100%}
+  .field.pass{width:100%;flex:1 1 100%}
+  .input-row .btn.primary{width:100%;height:42px}
+  .actions{gap:8px;flex-wrap:wrap}
+  .actions .btn{flex:1;min-width:104px}
+  .task-speed{display:none}
+  .task-state{min-width:0}
+  .lanes{width:80px}
+  .lane{width:3px}
+  .lane-text{min-width:0;margin-right:8px;font-size:10.5px}
+  .task-meta{min-width:0;margin-left:8px}
+  .done-text{display:none}
+  .pct{margin-left:0;min-width:44px}
+  .pan{flex-direction:column;gap:10px}
+  .pan-left{width:auto;display:flex;align-items:center;gap:10px}
+  .pan-hint{margin-top:0}
+  .card{padding:14px}
+  .list-card{padding:4px;min-height:260px}
+  .tip-card{display:none}
+  .filter-row{flex-wrap:wrap}
+  .filter-right{margin-left:0;width:100%;justify-content:flex-end;margin-top:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- 图标（Lucide 风格线性图标，与原版 Icons.xaml 同源） -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6z"/><path d="M14 4h4v16h-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M18.5 17.5H6.5a4 4 0 0 1-.3-8 6 6 0 0 1 11.2-1.3 4.6 4.6 0 0 1 1.1 9.1Z"/><path d="M3 3l18 18"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13 4.5 11 10 9Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.6 5.3A9.9 9.9 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.4 3.4"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.5 9.5 0 0 0 4.1-.9"/><path d="M2 2l20 20"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8-8"/><path d="m17 4 3 3"/><path d="m14 7 3 3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M9 18V5l12-2v13"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="titlebar">
+    <button class="tb-menu" id="menuBtn" aria-label="菜单"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div class="tb-title">鸽子下载</div>
+    <div class="tb-spacer"></div>
+    <span class="tb-tag">飞牛版</span>
+    <button class="tb-btn" id="refreshBtn" aria-label="刷新"><svg class="ic sm"><use href="#i-refresh"/></svg></button>
+    <button class="tb-btn" id="themeBtn" aria-label="切换主题"><svg class="ic sm"><use href="#i-moon"/></svg></button>
+  </header>
+
+  <div class="body">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="/logo.png" alt="鸽子下载" onerror="this.style.display='none'">
+        <div>
+          <div class="brand-t">鸽子下载</div>
+          <div class="brand-s">多网盘下载器</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <div class="nav-item active" data-page="download"><svg class="ic"><use href="#i-download"/></svg>下载</div>
+        <div class="nav-item" data-page="tasks"><svg class="ic"><use href="#i-activity"/></svg>任务<span class="nav-badge" id="taskBadge">0</span></div>
+        <div class="nav-item" data-page="files"><svg class="ic"><use href="#i-folder"/></svg>文件</div>
+        <div class="nav-item" data-page="account"><svg class="ic"><use href="#i-key"/></svg>账号</div>
+        <div class="nav-item" data-page="settings"><svg class="ic"><use href="#i-settings"/></svg>设置</div>
+      </nav>
+      <div class="tip-card">
+        <div class="tip-head"><svg class="ic"><use href="#i-sparkle"/></svg>小贴士</div>
+        <div class="tip-text" id="tipText"></div>
+        <div class="tip-foot">
+          <div class="tip-dots" id="tipDots"></div>
+          <button class="tip-next" id="tipNext" aria-label="下一条"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content" id="content">
+      <div class="content-inner">
+
+        <!-- ================= 下载 ================= -->
+        <section class="page on" id="page-download">
+          <div class="page-head">
+            <h1>下载</h1>
+            <p>粘贴分享链接解析、直链下载，或直接添加磁力任务</p>
+          </div>
+
+          <div class="banner" id="authBanner" style="display:none">
+            <svg class="ic"><use href="#i-info"/></svg>
+            <span id="authBannerText"></span>
+            <button class="btn" id="authBannerBtn">去重新登录</button>
+          </div>
+
+          <div class="banner" id="credBanner">
+            <svg class="ic"><use href="#i-info"/></svg>
+            <span>还没配置网盘凭证，<b>解析会失败</b>。先填一次 Cookie / Token 就能长期使用。</span>
+            <button class="btn" id="goAccount">去配置</button>
+          </div>
+
+          <div class="segmented" id="modeSeg">
+            <span class="seg-thumb" id="segThumb"></span>
+            <button class="seg on" data-mode="share">分享链接</button>
+            <button class="seg" data-mode="direct">直链下载</button>
+            <button class="seg" data-mode="magnet">磁力下载</button>
+          </div>
+
+          <div class="card share-card" id="shareCard">
+            <div class="input-row" id="shareRow">
+              <div class="field grow sunken with-btn">
+                <input id="linkInput" placeholder="粘贴分享链接…" autocomplete="off" spellcheck="false" aria-label="分享链接">
+                <button class="field-btn hidden" id="clearLink" aria-label="清空"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="field pass">
+                <input id="passInput" placeholder="提取码" autocomplete="off" spellcheck="false" aria-label="提取码">
+              </div>
+              <button class="btn primary lg" id="parseBtn">解析</button>
+            </div>
+            <div class="input-row hidden" id="directRow">
+              <div class="field grow sunken with-btn">
+                <input id="directInput" placeholder="粘贴下载直链 https://…" autocomplete="off" spellcheck="false" aria-label="下载直链">
+                <button class="field-btn hidden" id="clearDirect" aria-label="清空"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="field pass">
+                <input id="directName" placeholder="文件名（可选）" autocomplete="off" spellcheck="false" aria-label="文件名">
+              </div>
+              <button class="btn primary lg" id="directBtn">下载</button>
+            </div>
+            <div class="input-row hidden" id="magnetRow">
+              <div class="field grow sunken with-btn">
+                <input id="magnetInput" placeholder="粘贴磁力链接 magnet:?xt=urn:btih:… 或 40 位 info-hash" autocomplete="off" spellcheck="false" aria-label="磁力链接">
+                <button class="field-btn hidden" id="clearMagnet" aria-label="清空"><svg class="ic"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="field pass">
+                <input id="magnetName" placeholder="名称（可选）" autocomplete="off" spellcheck="false" aria-label="任务名称">
+              </div>
+              <button class="btn primary lg" id="magnetBtn">开始下载</button>
+            </div>
+          </div>
+
+          <div class="card magnet-tip hidden" id="magnetTip">
+            <div class="mt-head"><svg class="ic"><use href="#i-info"/></svg>磁力下载怎么用</div>
+            <ul class="mt-list">
+              <li>粘贴 <code>magnet:?xt=urn:btih:…</code> 或 40 位 info-hash，点「开始下载」。<b>不需要网盘账号</b>，走 BT 网络。</li>
+              <li>文件保存到「GeZi下载/磁力」，与网盘下载分开摆放，可在「文件」页直接下载。</li>
+              <li>速度取决于做种者：任务页会显示「x 连接 · y 做种」，做种为 0 说明暂时没人，冷门资源可能要等。</li>
+              <li>下完即停、不做种，不占上行带宽；中途可在任务页暂停或取消。</li>
+            </ul>
+          </div>
+
+          <div class="pathbar" id="pathBar">
+            <button class="back-btn" id="backBtn" aria-label="返回上级"><svg class="ic"><use href="#i-arrow-left"/></svg></button>
+            <div id="crumbs" style="display:flex;align-items:center;gap:2px;overflow:auto"></div>
+          </div>
+
+          <div class="card list-card" id="listCard">
+            <div class="filelist" id="fileList"></div>
+            <div class="empty" id="fileEmpty">
+              <svg class="ic"><use href="#i-cloud-off"/></svg>
+              <b>还没有内容</b>
+              <p>粘贴分享链接后点「解析」，文件会出现在这里</p>
+            </div>
+            <div class="empty hidden" id="fileLoading">
+              <svg class="ic"><use href="#i-rotate"/></svg>
+              <b>正在加载…</b>
+              <p>正在请求网盘接口，通常几秒内返回</p>
+            </div>
+          </div>
+
+          <div class="savebar">
+            <svg class="ic"><use href="#i-folder"/></svg>
+            <span>保存到</span>
+            <span class="savebar-path" id="savePathText">读取中…</span>
+          </div>
+
+          <div class="notice" id="dlNotice" role="status" aria-live="polite">
+            <svg class="ic"><use href="#i-info" id="dlNoticeIcon"/></svg>
+            <div class="notice-body">
+              <b id="dlNoticeTitle"></b>
+              <span id="dlNoticeText"></span>
+            </div>
+            <button class="btn" id="dlNoticeAct" style="display:none"></button>
+            <button class="iconbtn" id="dlNoticeClose" aria-label="关闭提示"><svg class="ic"><use href="#i-x"/></svg></button>
+          </div>
+
+          <div class="actions" id="dlActions">
+            <button class="btn primary" id="dlSelBtn"><svg class="ic"><use href="#i-download"/></svg>下载选中</button>
+            <button class="btn secondary" id="dlAllBtn"><svg class="ic"><use href="#i-download"/></svg>下载全部</button>
+            <button class="btn secondary" id="copyBtn"><svg class="ic"><use href="#i-link"/></svg>获取直链</button>
+          </div>
+        </section>
+
+        <!-- ================= 任务 ================= -->
+        <section class="page" id="page-tasks">
+          <div class="page-head">
+            <h1>任务</h1>
+            <p>实时进度、速度与连接状态，可单条或全部暂停</p>
+          </div>
+          <div class="filter-row">
+            <div class="filter-tabs" id="filterTabs">
+              <button class="ftab on" data-filter="all">全部</button>
+              <button class="ftab" data-filter="active">进行中</button>
+              <button class="ftab" data-filter="done">已完成</button>
+              <button class="ftab" data-filter="failed">失败/跳过</button>
+              <span class="filter-thumb" id="filterThumb"></span>
+            </div>
+            <span class="filter-count" id="taskCount">0</span>
+            <div class="filter-right">
+              <button class="btn ghost" id="pauseAllBtn">全部暂停</button>
+              <button class="btn ghost" id="clearDoneBtn">清空已完成</button>
+            </div>
+          </div>
+          <div class="card list-card">
+            <div class="task-list" id="taskList"></div>
+            <div class="empty" id="taskEmpty">
+              <svg class="ic"><use href="#i-activity"/></svg>
+              <b>暂无下载任务</b>
+              <p>在「下载」页解析链接并选择文件后，任务会出现在这里</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 文件 ================= -->
+        <section class="page" id="page-files">
+          <div class="page-head">
+            <h1>文件</h1>
+            <p>已下载完成的文件，可直接保存到手机或电脑</p>
+          </div>
+          <div class="filter-row" style="margin-bottom:14px">
+            <span class="filter-count" id="filesCount" style="margin-left:0">0 个文件</span>
+            <div class="filter-right"><button class="btn ghost" id="reloadFiles">刷新</button></div>
+          </div>
+          <div class="card list-card">
+            <div id="filesList"></div>
+            <div class="empty" id="filesEmpty">
+              <svg class="ic"><use href="#i-folder"/></svg>
+              <b>还没有已下载文件</b>
+              <p>下载完成后，文件会出现在这里</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 账号 ================= -->
+        <section class="page" id="page-account">
+          <div class="page-head">
+            <h1>账号</h1>
+            <p>四家网盘的登录凭证，加密存放在 NAS 上，只需配置一次</p>
+          </div>
+
+          <div class="card">
+            <div class="pan" data-pan="quark">
+              <div class="pan-left">
+                <div class="pan-name"><i class="pan-mark q"></i>夸克网盘</div>
+                <div class="pan-hint">免转存取链，速度最稳</div>
+              </div>
+              <div class="pan-right">
+                <div class="field with-btn"><input type="password" data-k="quarkCookie" placeholder="Cookie（__puus=…）" autocomplete="off" spellcheck="false"><button class="field-btn" data-eye aria-label="显示"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+                <div class="pan-tools">
+                  <span class="badge" data-badge="quark">未配置</span>
+                  <button class="link-btn" data-qr><svg class="ic"><use href="#i-scan"/></svg>扫码登录</button>
+                  <button class="link-btn" data-howto><svg class="ic"><use href="#i-info"/></svg>怎么获取</button>
+                  <button class="link-btn" data-clear>清除</button>
+                </div>
+                <div class="howto">浏览器登录夸克网盘网页版 → F12 打开开发者工具 → Network 里随便点一个请求 → 复制请求头 <code>Cookie</code> 整行。重点是其中的 <code>__puus</code>。</div>
+              </div>
+            </div>
+
+            <div class="pan" data-pan="uc">
+              <div class="pan-left">
+                <div class="pan-name"><i class="pan-mark u"></i>UC 网盘</div>
+                <div class="pan-hint">与夸克同源接口</div>
+              </div>
+              <div class="pan-right">
+                <div class="field with-btn"><input type="password" data-k="ucCookie" placeholder="Cookie（__puus=…）" autocomplete="off" spellcheck="false"><button class="field-btn" data-eye aria-label="显示"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+                <div class="pan-tools">
+                  <span class="badge" data-badge="uc">未配置</span>
+                  <button class="link-btn" data-howto><svg class="ic"><use href="#i-info"/></svg>怎么获取</button>
+                  <button class="link-btn" data-clear>清除</button>
+                </div>
+                <div class="howto">打开 <code>drive.uc.cn</code> 登录 → F12 → Network 任选请求 → 复制 <code>Cookie</code>。</div>
+              </div>
+            </div>
+
+            <div class="pan" data-pan="aliyun">
+              <div class="pan-left">
+                <div class="pan-name"><i class="pan-mark a"></i>阿里云盘</div>
+                <div class="pan-hint">需 refresh_token 与设备参数</div>
+              </div>
+              <div class="pan-right">
+                <div class="field with-btn"><input type="password" data-k="refreshToken" placeholder="refresh_token" autocomplete="off" spellcheck="false"><button class="field-btn" data-eye aria-label="显示"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+                <div class="pan-adv" data-adv>
+                  <div class="field"><input type="password" data-k="accessToken" placeholder="access_token（可选）" autocomplete="off" spellcheck="false"></div>
+                  <div class="field"><input data-k="aliyunDeviceId" placeholder="设备 ID（deviceId）" autocomplete="off" spellcheck="false"></div>
+                  <div class="field"><input type="password" data-k="aliyunDevicePrivateKey" placeholder="设备私钥（64 位 hex）" autocomplete="off" spellcheck="false"></div>
+                </div>
+                <div class="pan-tools">
+                  <span class="badge" data-badge="aliyun">未配置</span>
+                  <button class="link-btn" data-adv-toggle><svg class="ic"><use href="#i-chevron-right"/></svg>高级参数</button>
+                  <button class="link-btn" data-howto><svg class="ic"><use href="#i-info"/></svg>怎么获取</button>
+                  <button class="link-btn" data-clear>清除</button>
+                </div>
+                <div class="howto">登录 <code>alipan.com</code> → F12 → Application → Local Storage 里取 <code>token</code>（refresh_token）。设备参数可在同页 <code>localStorage</code> 的 <code>deviceId</code> / <code>devicePrivateKey</code> 找到。</div>
+              </div>
+            </div>
+
+            <div class="pan" data-pan="xunlei">
+              <div class="pan-left">
+                <div class="pan-name"><i class="pan-mark x"></i>迅雷云盘</div>
+                <div class="pan-hint">部分链接需要验证码</div>
+              </div>
+              <div class="pan-right">
+                <div class="field with-btn"><input type="password" data-k="panToken" placeholder="pan_token" autocomplete="off" spellcheck="false"><button class="field-btn" data-eye aria-label="显示"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+                <div class="pan-adv" data-adv>
+                  <div class="field"><input data-k="deviceId" placeholder="deviceid" autocomplete="off" spellcheck="false"></div>
+                  <div class="field"><input data-k="captchaToken" placeholder="captcha_token（可选）" autocomplete="off" spellcheck="false"></div>
+                </div>
+                <div class="pan-tools">
+                  <span class="badge" data-badge="xunlei">未配置</span>
+                  <button class="link-btn" data-adv-toggle><svg class="ic"><use href="#i-chevron-right"/></svg>高级参数</button>
+                  <button class="link-btn" data-howto><svg class="ic"><use href="#i-info"/></svg>怎么获取</button>
+                  <button class="link-btn" data-clear>清除</button>
+                </div>
+                <div class="howto">登录 <code>pan.xunlei.com</code> → F12 → Network 找 <code>pan_token</code>；<code>deviceid</code> 在请求参数里。</div>
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top:18px">
+              <button class="btn primary" id="saveCreds"><svg class="ic"><use href="#i-check"/></svg>保存账号</button>
+            </div>
+            <div class="card-desc" style="margin-top:12px">留空表示保持原值不变。凭证以 AES 加密写入 NAS，接口不会回传明文。</div>
+          </div>
+        </section>
+
+        <!-- ================= 设置 ================= -->
+        <section class="page" id="page-settings">
+          <div class="page-head">
+            <h1>设置</h1>
+            <p>下载参数与运行信息</p>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg class="ic"><use href="#i-download"/></svg>下载</div>
+            <div class="setting-row">
+              <div class="setting-main">
+                <div class="setting-name">默认线程数</div>
+                <div class="setting-desc">每个任务最多用多少条连接，1–512，原版默认 512。所有任务加起来还有一个全局上限（默认 600 条，实测这台机器上再多服务端就不给数据了），所以任务行的「xxx/512」是「当前真实连接 / 本任务上限」，多个任务同时跑时总数会被全局上限压住。</div>
+              </div>
+              <input class="num-input" id="threadsInput" type="number" min="1" max="512" value="512">
+            </div>
+            <div class="setting-row">
+              <div class="setting-main">
+                <div class="setting-name">保存位置（已锁定）</div>
+                <div class="setting-desc">所有下载固定存到下面这个目录，不再提供自定义。下载整个文件夹时会自动保留其子目录结构。</div>
+              </div>
+            </div>
+            <div class="setting-row" style="border-top:0;padding-top:0">
+              <div class="setting-main">
+                <div class="setting-desc" id="saveDirHint">读取中…</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg class="ic"><use href="#i-activity"/></svg>运行日志</div>
+            <div class="card-desc">最近下载的详细过程，排查取链或下载失败时看这里。</div>
+            <div class="actions" style="justify-content:flex-start;margin-top:14px">
+              <button class="btn secondary" id="logBtn">查看日志</button>
+            </div>
+            <pre class="log" id="logBox"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><svg class="ic"><use href="#i-info"/></svg>关于</div>
+            <div class="about-head" style="margin-top:14px">
+              <img src="/logo.png" alt="" onerror="this.style.display='none'">
+              <div>
+                <div class="about-t">鸽子下载 · 飞牛版</div>
+                <div class="about-s">GeZi 2.4.5 内核 · ASP.NET Core 8 · 容器部署</div>
+              </div>
+            </div>
+            <div style="margin-top:14px">
+              <div class="kv"><b>原项目</b><span>huaotem-bot/GeZi-downloader（AGPL-3.0）</span></div>
+              <div class="kv"><b>支持网盘</b><span>夸克 · UC · 阿里云盘 · 迅雷云盘</span></div>
+              <div class="kv"><b>下载内核</b><span>多线程分片 · 断点续传 · MD5/SHA 校验</span></div>
+              <div class="kv"><b>界面版本</b><span id="verText">—</span></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="scrim"></div>
+<div id="toast"></div>
+
+<div class="modal" id="qrModal">
+  <div class="dialog" style="width:min(400px,100%)">
+    <div class="dlg-head">
+      <svg class="ic" style="color:var(--text-3)"><use href="#i-scan"/></svg>
+      <h3>夸克扫码登录</h3>
+      <button class="iconbtn" id="qrClose" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="qr-wrap">
+      <div class="qr-box" id="qrBox"></div>
+      <div class="qr-status" id="qrStatus"><i class="dot"></i><span id="qrStatusText">正在获取二维码…</span></div>
+      <div class="qr-hint">打开手机夸克 App → 右上角「扫一扫」→ 确认登录<br>登录态只保存在 NAS 上，不会经过浏览器</div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn secondary" id="qrRefresh">刷新二维码</button>
+      <button class="btn primary" id="qrDone">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="linkModal">
+  <div class="dialog">
+    <div class="dlg-head">
+      <svg class="ic" style="color:var(--text-3)"><use href="#i-link"/></svg>
+      <h3>直链列表</h3>
+      <button class="iconbtn" id="dlgClose" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dlg-body" id="dlgBody"></div>
+    <div class="dlg-foot">
+      <button class="btn secondary" id="copyAll">全部复制</button>
+      <button class="btn primary" id="dlgOk">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const state = {
+  page:"download", mode:"share",
+  shareText:"", path:[], parentFid:null, files:[], sel:new Set(),
+  selNames:new Map(), selDir:new Map(), dirSel:new Set(), dirCache:new Map(), dirBusy:new Set(),
+  tasks:[], filter:"all", creds:{}, threads:512, links:[], tips:[], tipIdx:0,
+  subdir:"", saveSubdir:"", dirs:[], root:"", savePathShown:"",
+};
+const TIPS = [
+  "分享链接和提取码可以一起粘贴，比如「… 提取码：abcd」，会自动识别。",
+  "夸克和 UC 是免转存取链，解析通常比阿里、迅雷快。",
+  "手机浏览器也能用：把链接发到微信「文件传输助手」，点开就能解析下载。",
+  "解析后点文件行即可多选，再点「下载选中」一次性加入任务。",
+  "线程不是越多越好，512 是默认值；网盘限速时调低反而更稳。",
+  "直链下载支持断点续传，失败重试会接着下，不会从头再来。",
+  "磁力下载不用网盘账号，靠 DHT 和 tracker 找做种者；冷门种子可能几分钟才连上人。",
+  "磁力任务下完即停、不做种，文件落在「GeZi下载/磁力」目录，可随时取消。",
+  "任务页可以按「进行中 / 失败」筛选，失败任务会显示具体原因。",
+  "下载完成的文件在「文件」页，点下载可直接保存到手机。",
+  "阿里云盘需要设备 ID 和私钥，缺了会取链失败；在「账号」页的高级参数里填。",
+  "迅雷偶尔要验证码，失败一次重试往往就好了。",
+  "凭证只在 NAS 上加密保存，浏览器不会存你的 Cookie。",
+  "「获取直链」拿到的地址可以直接丢给 IDM、aria2 或电视盒子下载。",
+];
+
+/* ---------- 基础工具 ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fmt(n){
+  n = Number(n)||0;
+  if(n >= 1073741824) return (n/1073741824).toFixed(2)+" GB";
+  if(n >= 1048576) return (n/1048576).toFixed(1)+" MB";
+  if(n >= 1024) return (n/1024).toFixed(0)+" KB";
+  return n+" B";
+}
+function toast(msg, ms){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._h); toast._h = setTimeout(()=>t.classList.remove("show"), ms || 2400);
+}
+/* 提交结果条：把失败原因留在页面上（toast 只闪 2.4 秒，长错误根本读不完） */
+function notice(kind, title, text, actLabel, act){
+  const box = $("dlNotice"); if(!box) return;
+  box.classList.remove("ok","bad");
+  if(kind) box.classList.add(kind);
+  $("dlNoticeIcon").setAttribute("href", kind === "bad" ? "#i-info" : (kind === "ok" ? "#i-check" : "#i-info"));
+  $("dlNoticeTitle").textContent = title || "";
+  $("dlNoticeText").textContent = text || "";
+  const b = $("dlNoticeAct");
+  if(actLabel && act){ b.textContent = actLabel; b.style.display = ""; b.onclick = act; }
+  else { b.style.display = "none"; b.onclick = null; }
+  box.classList.add("show");
+}
+function noticeHide(){ const box = $("dlNotice"); if(box) box.classList.remove("show"); }
+$("dlNoticeClose").onclick = noticeHide;
+async function api(url, opt){
+  try{
+    const r = await fetch(url, opt);
+    const t = await r.text();
+    let d; try{ d = JSON.parse(t); }catch{ d = t; }
+    if(!r.ok && d && typeof d === "object" && d.error) return d;
+    return d;
+  }catch(e){ return { error: "网络错误：" + e.message }; }
+}
+function post(url, body){
+  return api(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body||{})});
+}
+const isFile = t => t && !String(t).includes("/");
+function extOf(name){
+  const m = String(name||"").toLowerCase().match(/\.([a-z0-9]{1,6})$/);
+  return m ? m[1] : "";
+}
+function fileIcon(name){
+  const e = extOf(name);
+  if(["mp4","mkv","avi","mov","wmv","flv","ts","m2ts","rmvb","webm"].includes(e)) return {id:"i-film", color:"#5B8FF9"};
+  if(["jpg","jpeg","png","gif","webp","bmp","heic","svg"].includes(e)) return {id:"i-image", color:"#10B981"};
+  if(["zip","rar","7z","tar","gz","bz2","xz","iso"].includes(e)) return {id:"i-archive", color:"#F59E0B"};
+  if(["mp3","flac","wav","aac","m4a","ape","ogg"].includes(e)) return {id:"i-music", color:"#8B6FE8"};
+  if(e === "pdf") return {id:"i-file", color:"#EF4444"};
+  return {id:"i-file", color:"var(--text-3)"};
+}
+
+/* ---------- 页面切换 ---------- */
+function go(page){
+  state.page = page;
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active", n.dataset.page===page));
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on", p.id==="page-"+page));
+  $("content").scrollTop = 0;
+  $("sidebar").classList.remove("open"); $("scrim").classList.remove("show");
+  if(page==="tasks") loadTasks();
+  if(page==="files") loadFiles();
+  if(page==="account") loadCreds();
+  if(page==="download") setTimeout(placeSeg, 20);
+  if(page==="tasks") setTimeout(placeFilter, 20);
+}
+document.querySelectorAll(".nav-item").forEach(n=>n.onclick=()=>go(n.dataset.page));
+$("menuBtn").onclick = ()=>{ $("sidebar").classList.add("open"); $("scrim").classList.add("show"); };
+$("scrim").onclick = ()=>{ $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); };
+$("goAccount").onclick = ()=>go("account");
+
+/* ---------- 主题 ---------- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", t==="dark" ? "#1E222A" : "#FAFBFD");
+  $("themeBtn").innerHTML = `<svg class="ic sm"><use href="#${t==="dark"?"i-sun":"i-moon"}"/></svg>`;
+  localStorage.setItem("gezi-theme", t);
+  setTimeout(placeSeg, 20); setTimeout(placeFilter, 30);
+}
+$("themeBtn").onclick = ()=>applyTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark");
+(function(){
+  const saved = localStorage.getItem("gezi-theme");
+  const sys = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const forced = new URLSearchParams(location.search).get("theme");
+  applyTheme(forced === "dark" || forced === "light" ? forced : (saved || sys));
+})();
+
+/* ---------- 分段控件 / 筛选滑块 ---------- */
+function placeSeg(){
+  const on = document.querySelector("#modeSeg .seg.on");
+  if(!on) return;
+  const th = $("segThumb");
+  th.style.width = on.offsetWidth + "px";
+  th.style.transform = `translateX(${on.offsetLeft - 3}px)`;
+}
+function placeFilter(){
+  const on = document.querySelector("#filterTabs .ftab.on");
+  if(!on) return;
+  const th = $("filterThumb");
+  th.style.width = on.offsetWidth - 16 + "px";
+  th.style.transform = `translateX(${on.offsetLeft + 8}px)`;
+}
+window.addEventListener("resize", ()=>{ placeSeg(); placeFilter(); });
+
+document.querySelectorAll("#modeSeg .seg").forEach(b=>b.onclick=()=>{
+  state.mode = b.dataset.mode;
+  document.querySelectorAll("#modeSeg .seg").forEach(x=>x.classList.toggle("on", x===b));
+  const mag = state.mode === "magnet";
+  $("shareRow").classList.toggle("hidden", state.mode!=="share");
+  $("directRow").classList.toggle("hidden", state.mode!=="direct");
+  $("magnetRow").classList.toggle("hidden", !mag);
+  $("magnetTip").classList.toggle("hidden", !mag);
+  // 磁力没有目录可浏览：路径栏、文件列表、以及「下载选中/下载全部/获取直链」都藏起来
+  $("pathBar").classList.toggle("hidden", mag);
+  $("listCard").classList.toggle("hidden", mag);
+  $("dlActions").classList.toggle("hidden", mag);
+  const pt = $("savePathText");
+  if(pt) pt.textContent = mag ? (state.savePathShown || "") + "/磁力" : (state.savePathShown || "");
+  placeSeg();
+});
+document.querySelectorAll("#filterTabs .ftab").forEach(b=>b.onclick=()=>{
+  state.filter = b.dataset.filter;
+  document.querySelectorAll("#filterTabs .ftab").forEach(x=>x.classList.toggle("on", x===b));
+  placeFilter(); renderTasks();
+});
+
+/* ---------- 输入框清空按钮 ---------- */
+function bindClear(inputId, btnId){
+  const i = $(inputId), b = $(btnId);
+  const sync = ()=>b.classList.toggle("hidden", !i.value);
+  i.addEventListener("input", sync); b.onclick = ()=>{ i.value=""; sync(); i.focus(); };
+  sync();
+}
+bindClear("linkInput","clearLink");
+bindClear("directInput","clearDirect");
+bindClear("magnetInput","clearMagnet");
+
+/* ---------- 小贴士 ---------- */
+function renderTips(){
+  $("tipText").textContent = TIPS[state.tipIdx];
+  $("tipDots").innerHTML = TIPS.map((_,i)=>`<i class="tip-dot ${i===state.tipIdx?"on":""}"></i>`).join("");
+}
+function nextTip(){ state.tipIdx = (state.tipIdx+1) % TIPS.length; renderTips(); }
+$("tipNext").onclick = nextTip;
+setInterval(()=>{ if(!document.hidden && state.page==="download") nextTip(); }, 12000);
+
+/* ---------- 凭证 ---------- */
+async function loadCreds(){
+  const c = await api("/api/creds");
+  if(c && !c.error){
+    state.creds = c;
+    const any = c.quark || c.uc || c.aliyun || c.xunlei;
+    $("credBanner").classList.toggle("hidden", !!any);
+    const map = {quark:"quark", uc:"uc", aliyun:"aliyun", xunlei:"xunlei"};
+    for(const pan in map){
+      const el = document.querySelector(`[data-badge="${pan}"]`);
+      if(!el) continue;
+      const on = !!c[pan];
+      el.className = "badge" + (on ? " on" : "");
+      el.innerHTML = on ? `<svg class="ic"><use href="#i-check"/></svg>已配置` : "未配置";
+    }
+    // 已配置时把入口改为「重新扫码」，避免误以为每次都要扫
+    const qb = document.querySelector("#page-account [data-qr]");
+    if(qb){
+      qb.innerHTML = `<svg class="ic"><use href="#i-scan"/></svg>${c.quark ? "重新扫码" : "扫码登录"}`;
+      qb.title = c.quark ? "已登录；仅在凭证失效时需要重新扫码" : "用手机夸克 App 扫码登录";
+    }
+    checkCreds();
+  }
+}
+const PAN_NAME = {quark:"夸克", uc:"UC", aliyun:"阿里云盘", xunlei:"迅雷云盘"};
+async function checkCreds(){
+  // 只对已配置的网盘做一次轻量校验：失效就直说，而不是等下载时才报 401
+  const r = await api("/api/creds/check");
+  if(!r || r.error || !r.items) return;
+  const bad = r.items.filter(x=>!x.ok);
+  const b = $("authBanner");
+  if(b){
+    if(bad.length){
+      b.style.display = "";
+      $("authBannerText").innerHTML = bad.map(x=>`<b>${PAN_NAME[x.kind] || x.kind}</b> 登录已失效`).join("、")
+        + "，解析和下载都会失败，需要重新登录。";
+    } else b.style.display = "none";
+  }
+  for(const x of bad){
+    const el = document.querySelector(`[data-badge="${x.kind}"]`);
+    if(el){ el.className = "badge bad"; el.innerHTML = "已失效"; }
+  }
+}
+$("authBannerBtn").onclick = ()=>go("account");
+
+$("saveCreds").onclick = async ()=>{
+  const body = {quarkCookie:"__KEEP__",ucCookie:"__KEEP__",refreshToken:"__KEEP__",accessToken:"__KEEP__",
+    aliyunDeviceId:"__KEEP__",aliyunDevicePrivateKey:"__KEEP__",panToken:"__KEEP__",deviceId:"__KEEP__",captchaToken:"__KEEP__"};
+  document.querySelectorAll("#page-account input[data-k]").forEach(i=>{
+    if(i.value.trim()) body[i.dataset.k] = i.value.trim();
+  });
+  const r = await post("/api/creds", body);
+  if(r && r.ok){ toast("已保存，凭证已加密写入"); document.querySelectorAll("#page-account input[data-k]").forEach(i=>i.value=""); loadCreds(); }
+  else toast("保存失败：" + (r && r.error || "未知错误"));
+};
+document.querySelectorAll("#page-account .pan").forEach(pan=>{
+  const panKey = pan.dataset.pan;
+  pan.querySelector("[data-howto]").onclick = e=>{
+    const h = pan.querySelector(".howto"); h.classList.toggle("show");
+  };
+  const advBtn = pan.querySelector("[data-adv-toggle]");
+  if(advBtn) advBtn.onclick = ()=>{
+    const adv = pan.querySelector("[data-adv]"); adv.classList.toggle("show");
+    advBtn.querySelector("svg").style.transform = adv.classList.contains("show") ? "rotate(90deg)" : "";
+  };
+  pan.querySelector("[data-clear]").onclick = async ()=>{
+    if(!confirm("确定清除这家的凭证？")) return;
+    const fields = {quark:"quarkCookie",uc:"ucCookie",aliyun:"refreshToken",xunlei:"panToken"};
+    const extra = {aliyun:["accessToken","aliyunDeviceId","aliyunDevicePrivateKey"], xunlei:["deviceId","captchaToken"]};
+    const body = {quarkCookie:"__KEEP__",ucCookie:"__KEEP__",refreshToken:"__KEEP__",accessToken:"__KEEP__",
+      aliyunDeviceId:"__KEEP__",aliyunDevicePrivateKey:"__KEEP__",panToken:"__KEEP__",deviceId:"__KEEP__",captchaToken:"__KEEP__"};
+    body[fields[panKey]] = "";
+    (extra[panKey]||[]).forEach(k=>body[k]="");
+    const r = await post("/api/creds", body);
+    toast(r && r.ok ? "已清除" : "清除失败");
+    loadCreds();
+  };
+  pan.querySelectorAll("[data-eye]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const i = btn.parentElement.querySelector("input");
+      const show = i.type === "password";
+      i.type = show ? "text" : "password";
+      btn.innerHTML = `<svg class="ic"><use href="#${show?"i-eye-off":"i-eye"}"/></svg>`;
+    };
+  });
+});
+
+/* ---------- 扫码登录（夸克） ---------- */
+let qrTimer = null, qrToken = "";
+function setQr(text, cls){
+  const el = $("qrStatus");
+  el.className = "qr-status" + (cls ? " " + cls : "");
+  $("qrStatusText").textContent = text;
+}
+function openQr(){ $("qrModal").classList.add("show"); startQr(); }
+function closeQr(){
+  clearTimeout(qrTimer); qrTimer = null; qrToken = "";
+  $("qrModal").classList.remove("show");
+}
+async function startQr(){
+  clearTimeout(qrTimer); qrToken = "";
+  $("qrBox").classList.remove("dim");
+  $("qrBox").innerHTML = '<div class="qr-loading">生成二维码…</div>';
+  setQr("正在获取二维码…", "");
+  const r = await post("/api/qr/quark/new", {});
+  if(!r || r.error){ setQr((r && r.error) || "取码失败", "error"); return; }
+  qrToken = r.token;
+  $("qrBox").innerHTML = r.svg;
+  setQr("等待扫码…", "waiting");
+  pollQr();
+}
+async function pollQr(){
+  if(!qrToken) return;
+  const r = await post("/api/qr/quark/poll", {token: qrToken});
+  if(!qrToken) return;
+  if(!r){ qrTimer = setTimeout(pollQr, 1500); return; }
+  if(r.error){ setQr(r.error, "error"); return; }
+  switch(r.stage){
+    case "done":
+      setQr(r.message || "登录成功", "done");
+      $("qrBox").insertAdjacentHTML("beforeend", '<div class="qr-mask" style="display:flex"><b>登录成功</b><p>凭证已加密保存</p></div>');
+      qrToken = ""; loadCreds(); toast(r.message || "登录成功");
+      setTimeout(closeQr, 1400);
+      return;
+    case "expired":
+      $("qrBox").classList.add("dim");
+      if(!$("qrBox").querySelector(".qr-mask"))
+        $("qrBox").insertAdjacentHTML("beforeend", '<div class="qr-mask"><b>二维码已过期</b><p>点下方「刷新二维码」重新获取</p></div>');
+      setQr(r.message || "二维码已过期", "expired");
+      qrToken = "";
+      return;
+    case "error":
+      setQr(r.message || "登录失败", "error");
+      qrToken = "";
+      return;
+    case "scanned":
+      setQr(r.message || "已扫码，请在手机上点确认", "scanned");
+      break;
+    default:
+      setQr(r.message || "等待扫码…", "waiting");
+  }
+  qrTimer = setTimeout(pollQr, 200);
+}
+document.querySelectorAll("#page-account [data-qr]").forEach(b=>b.onclick = openQr);
+$("qrClose").onclick = $("qrDone").onclick = closeQr;
+$("qrRefresh").onclick = startQr;
+$("qrModal").onclick = e=>{ if(e.target.id === "qrModal") closeQr(); };
+
+/* ---------- 分享链接解析 ---------- */
+function shareTextCombined(){
+  const link = $("linkInput").value.trim();
+  const pass = $("passInput").value.trim();
+  if(!link) return "";
+  return pass ? link + " 提取码：" + pass : link;
+}
+async function doParse(url, parentFid){
+  $("fileList").innerHTML = ""; $("fileEmpty").classList.add("hidden"); $("fileLoading").classList.remove("hidden");
+  const r = await post("/api/parse", {url, parentFid: parentFid || null});
+  $("fileLoading").classList.add("hidden");
+  if(!r || r.error){
+    $("fileEmpty").classList.remove("hidden");
+    $("fileEmpty").querySelector("b").textContent = "解析失败";
+    $("fileEmpty").querySelector("p").textContent = (r && r.error) || "未知错误";
+    return null;
+  }
+  state.shareText = url;
+  state.files = r.files || [];
+  state.sel.clear(); state.selNames.clear(); state.selDir.clear(); state.dirSel.clear(); state.dirCache.clear();
+  if(!state.path.length) state.path = [{name:r.kindName || "分享", fid:r.startFid || null}];
+  renderFiles();
+  return r;
+}
+$("parseBtn").onclick = async ()=>{
+  const url = shareTextCombined();
+  if(!url){ toast("先粘贴分享链接"); return; }
+  state.path = []; state.parentFid = null;
+  const btn = $("parseBtn"); btn.disabled = true; btn.textContent = "解析中…";
+  const r = await doParse(url, null);
+  btn.disabled = false; btn.textContent = "解析";
+  if(r) toast(`已解析 ${state.files.length} 个条目`);
+};
+$("linkInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("parseBtn").click(); } });
+$("passInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("parseBtn").click(); } });
+
+function renderPath(){
+  const bar = $("pathBar"), crumbs = $("crumbs");
+  if(!state.shareText || !state.files.length){ bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  $("backBtn").classList.toggle("show", state.path.length > 1);
+  crumbs.innerHTML = state.path.map((p,i)=>{
+    const cur = i === state.path.length-1;
+    return `<button class="crumb ${cur?"cur":""}" data-idx="${i}"><svg class="ic"><use href="#${i===0?"i-folder":"i-folder"}"/></svg><span>${esc(p.name)}</span></button>` +
+      (cur ? "" : `<span class="crumb-sep">/</span>`);
+  }).join("");
+  crumbs.querySelectorAll(".crumb").forEach(c=>c.onclick=()=>{
+    const idx = +c.dataset.idx;
+    if(idx === state.path.length-1) return;
+    state.path = state.path.slice(0, idx+1);
+    const target = state.path[state.path.length-1];
+    doParse(state.shareText, target.fid).then(()=>{ state.parentFid = target.fid; renderPath(); });
+  });
+}
+$("backBtn").onclick = ()=>{
+  if(state.path.length <= 1) return;
+  state.path.pop();
+  const target = state.path[state.path.length-1];
+  doParse(state.shareText, target.fid).then(()=>{ state.parentFid = target.fid; renderPath(); });
+};
+
+function renderFiles(){
+  const list = $("fileList"), empty = $("fileEmpty");
+  if(!state.files.length){
+    list.innerHTML = ""; empty.classList.remove("hidden");
+    empty.querySelector("b").textContent = "还没有内容";
+    empty.querySelector("p").textContent = "粘贴分享链接后点「解析」，文件会出现在这里";
+    $("pathBar").classList.remove("show");
+    return;
+  }
+  empty.classList.add("hidden");
+  list.innerHTML = state.files.map(f=>{
+    if(f.isDir){
+      const dsel = state.dirSel.has(f.fid) ? "sel" : "";
+      const busy = state.dirBusy.has(f.fid) ? "busy" : "";
+      return `<div class="frow ${dsel}${busy}" data-dir="1" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}">
+        <span class="chk" title="选中整个文件夹（含子目录）"><svg class="ic"><use href="#i-check"/></svg></span>
+        <svg class="fico" style="color:var(--warning);stroke:currentColor;fill:none"><use href="#i-folder"/></svg>
+        <span class="fname">${esc(f.name)}</span>
+        <span class="fsize">${busy ? "展开中…" : (f.size ? fmt(f.size) : "")}</span>
+        <svg class="chev" style="stroke:currentColor;fill:none"><use href="#i-chevron-right"/></svg>
+      </div>`;
+    }
+    const ic = fileIcon(f.name);
+    const sel = state.sel.has(f.fid) ? "sel" : "";
+    return `<div class="frow ${sel}" data-fid="${esc(f.fid)}" data-name="${esc(f.name)}">
+      <span class="chk"><svg class="ic"><use href="#i-check"/></svg></span>
+      <svg class="fico" style="color:${ic.color};stroke:currentColor;fill:none"><use href="#${ic.id}"/></svg>
+      <span class="fname">${esc(f.name)}</span>
+      <span class="fsize">${fmt(f.size)}</span>
+    </div>`;
+  }).join("");
+  renderPath();
+  updateSelBtn();
+}
+function dirPrefix(){
+  // 当前所在目录（相对分享根），用于下载时保留子目录结构
+  return state.path.slice(1).map(p=>p.name + "/").join("");
+}
+async function toggleDir(fid, name){
+  if(state.dirSel.has(fid)){
+    const cached = state.dirCache.get(fid) || [];
+    for(const f of cached){ state.sel.delete(f.fid); state.selNames.delete(f.fid); state.selDir.delete(f.fid); }
+    state.dirSel.delete(fid);
+    renderFiles();
+    return;
+  }
+  state.dirBusy.add(fid); renderFiles();
+  let cached = state.dirCache.get(fid);
+  if(!cached){
+    const r = await post("/api/expand", {url: state.shareText, parentFid: fid});
+    if(!r || r.error){
+      state.dirBusy.delete(fid); renderFiles();
+      toast("展开失败：" + ((r && r.error) || "未知错误"));
+      return;
+    }
+    cached = r.files || [];
+    state.dirCache.set(fid, cached);
+    if(r.truncated) toast(`文件夹太大，只展开了前 ${cached.length} 个文件`);
+  }
+  state.dirBusy.delete(fid);
+  if(!cached.length){ renderFiles(); toast("这个文件夹里没有可下载的文件"); return; }
+  for(const f of cached){
+    state.sel.add(f.fid);
+    state.selNames.set(f.fid, dirPrefix() + name + "/" + f.name);
+    state.selDir.set(f.fid, f.dirFid || fid);
+  }
+  state.dirSel.add(fid);
+  renderFiles();
+}
+$("fileList").onclick = async e=>{
+  const row = e.target.closest(".frow"); if(!row) return;
+  const fid = row.dataset.fid, name = row.dataset.name;
+  if(row.dataset.dir){
+    if(e.target.closest(".chk")){ await toggleDir(fid, name); return; }   // 勾选框=整文件夹
+    state.path.push({name, fid});
+    doParse(state.shareText, fid).then(()=>{ state.parentFid = fid; renderPath(); });
+    return;
+  }
+  if(state.sel.has(fid)){ state.sel.delete(fid); state.selNames.delete(fid); state.selDir.delete(fid); }
+  else {
+    state.sel.add(fid); state.selNames.set(fid, dirPrefix() + name);
+    state.selDir.set(fid, state.parentFid || "");
+  }
+  row.classList.toggle("sel", state.sel.has(fid));
+  updateSelBtn();
+};
+function updateSelBtn(){
+  const n = state.sel.size;
+  $("dlSelBtn").innerHTML = `<svg class="ic"><use href="#i-download"/></svg>下载选中${n?` (${n})`:""}`;
+}
+
+/* ---------- 提交下载 ---------- */
+// 「点下载没反应」的两层原因，这里都补上：
+//  ① 每个文件都要单独走一次取链（夸克要换 stoken，单次 1~4 秒），7 个文件串行就是 20~30 秒，
+//     期间按钮毫无变化 → 现在立即变「提交中 x/y」，并最多 3 路并发。
+//  ② 提交失败原来只有一句 2.4 秒的 toast，错误内容看不清 → 现在失败原因写进页面上的提示条；
+//     如果是登录态问题，立刻停掉剩余请求并给「去重新登录」按钮（连打只会撞风控）。
+async function submitShare(fids, names, subdirs, parentFids){
+  const btn = $("dlSelBtn");
+  const total = fids.length;
+  let done = 0, ok = 0, skipped = 0;
+  const fails = [];
+  let authMsg = "";
+  const queue = fids.map((fid, i)=>({ fid, i }));
+  const isAuthErr = m => /401|登录态|重新登录|未登录|扫码|凭证/.test(String(m || ""));
+
+  const syncBtn = ()=>{
+    if(btn.dataset.busy !== "1") return;
+    btn.innerHTML = `<svg class="ic"><use href="#i-rotate"/></svg>提交中 ${done}/${total}`;
+  };
+  const worker = async ()=>{
+    while(queue.length){
+      const q = queue.shift();
+      const r = await post("/api/download", {
+        shareUrl: state.shareText, fid: q.fid, name: names[q.i], threads: state.threads,
+        subdir: (subdirs && subdirs[q.i] != null) ? subdirs[q.i] : state.subdir,
+        parentFid: (parentFids && parentFids[q.i]) || state.parentFid || null,
+      });
+      done++;
+      if(r && !r.error) ok++;
+      else {
+        const m = (r && r.error) || "未知错误";
+        fails.push(`${names[q.i]}：${m}`);
+        if(isAuthErr(m) && !authMsg) authMsg = m;
+      }
+      syncBtn();
+      // 登录态明确失效：剩余文件不再提交，避免连打几次注定失败的请求（还会被风控连坐）
+      if(authMsg && queue.length){ skipped += queue.length; queue.length = 0; }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+
+  loadTasks();
+  if(ok && !fails.length){
+    notice("ok", `已加入 ${ok} 个下载任务`, "进度在「任务」页，下完到「文件」页取。");
+    toast(`已加入 ${ok} 个下载任务`);
+    return;
+  }
+  if(!fails.length){
+    notice("bad", "没有提交成功", "当前没有可下载的文件。");
+    return;
+  }
+  const detail = fails.slice(0, 3).join("；") + (fails.length > 3 ? ` … 共 ${fails.length} 个失败` : "")
+    + (skipped ? `（另有 ${skipped} 个已跳过，未提交）` : "");
+  if(authMsg){
+    notice("bad", "登录态需要处理，已停止提交", detail, "去重新登录", ()=>{ go("account"); noticeHide(); });
+    toast("登录态失效，请重新登录", 4000);
+  } else {
+    notice(ok ? "" : "bad", ok ? `已加入 ${ok} 个，${fails.length} 个失败` : `提交失败（${fails.length} 个）`, detail);
+    toast(ok ? `${ok} 个成功，${fails.length} 个失败` : "提交失败，详情见按钮上方提示", 4000);
+  }
+}
+$("dlSelBtn").onclick = async ()=>{
+  if(!state.sel.size){ toast("先勾选文件或文件夹，再下载"); return; }
+  const btn = $("dlSelBtn");
+  if(btn.dataset.busy === "1") return;
+  const fids = [...state.sel];
+  const names = [], subdirs = [];
+  for(const fid of fids){
+    const rel = state.selNames.get(fid) || "";
+    const i = rel.lastIndexOf("/");
+    names.push(i >= 0 ? rel.slice(i+1) : rel);
+    const d = i >= 0 ? rel.slice(0, i) : "";
+    subdirs.push(d ? (state.subdir ? state.subdir + "/" + d : d) : state.subdir);
+  }
+  const parentFids = fids.map(fid=>state.selDir.get(fid) || state.parentFid);
+
+  btn.dataset.busy = "1"; btn.disabled = true;
+  btn.innerHTML = `<svg class="ic"><use href="#i-rotate"/></svg>提交中 0/${fids.length}`;
+  noticeHide();
+  try {
+    // 先让浏览器把「提交中」画出来，再发请求（否则第一帧就被 await 卡住了）
+    await new Promise(r=>setTimeout(r, 30));
+    await submitShare(fids, names, subdirs, parentFids);
+  } catch(e){
+    notice("bad", "提交出错", String(e && e.message || e));
+  } finally {
+    delete btn.dataset.busy; btn.disabled = false; updateSelBtn();
+  }
+};
+$("dlAllBtn").onclick = async ()=>{
+  // 全部 = 当前层文件 + 所有子文件夹（递归），点一次把整个分享下完
+  const dirs = state.files.filter(f=>f.isDir);
+  for(const d of dirs){ if(!state.dirSel.has(d.fid)) await toggleDir(d.fid, d.name); }
+  for(const f of state.files.filter(x=>!x.isDir)){
+    state.sel.add(f.fid); state.selNames.set(f.fid, dirPrefix() + f.name);
+    state.selDir.set(f.fid, state.parentFid || "");
+  }
+  if(!state.sel.size){ toast("当前目录没有可下载的文件"); return; }
+  $("dlSelBtn").click();
+};
+$("directBtn").onclick = async ()=>{
+  const url = $("directInput").value.trim();
+  if(!url){ toast("先粘贴下载直链"); return; }
+  const btn = $("directBtn"); btn.disabled = true; btn.textContent = "提交中…";
+  const r = await post("/api/download", {url, name: $("directName").value.trim(), threads: state.threads, subdir: state.subdir});
+  btn.disabled = false; btn.textContent = "下载";
+  if(r && !r.error){ toast("已提交：" + r.name); $("directInput").value=""; $("directName").value=""; $("clearDirect").classList.add("hidden"); loadTasks(); }
+  else toast("提交失败：" + ((r && r.error) || "未知错误"));
+};
+$("directInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("directBtn").click(); } });
+
+/* ---------- 磁力下载 ---------- */
+const MAGNET_RE = /^(magnet:\?xt=urn:btih:[0-9a-zA-Z]{32,40}|[0-9a-fA-F]{40}|[0-9a-zA-Z]{32})/;
+$("magnetBtn").onclick = async ()=>{
+  const raw = $("magnetInput").value.trim();
+  if(!raw){ toast("先粘贴磁力链接"); return; }
+  if(!MAGNET_RE.test(raw)){ toast("看起来不是磁力链接：需要 magnet:?xt=urn:btih:… 或 40 位 info-hash"); return; }
+  const btn = $("magnetBtn"); btn.disabled = true; btn.textContent = "提交中…";
+  const r = await post("/api/magnet", {magnet: raw, name: $("magnetName").value.trim()});
+  btn.disabled = false; btn.textContent = "开始下载";
+  if(r && !r.error){
+    $("magnetInput").value = ""; $("magnetName").value = ""; $("clearMagnet").classList.add("hidden");
+    toast("已加入磁力任务");
+    notice("ok", "已加入磁力下载", "任务已交给 BT 引擎，正在通过 DHT 与 tracker 寻找做种者，通常几十秒内出速度。到「任务」页可看实时进度。");
+    loadTasks();
+  } else {
+    notice("bad", "磁力提交失败", (r && r.error) || "未知错误");
+  }
+};
+$("magnetInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); $("magnetBtn").click(); } });
+
+/* ---------- 取直链 ---------- */
+$("copyBtn").onclick = async ()=>{
+  if(!state.shareText){ toast("先解析一个分享链接"); return; }
+  const fids = state.sel.size ? [...state.sel] : state.files.filter(f=>!f.isDir).map(f=>f.fid);
+  if(!fids.length){ toast("当前目录没有文件"); return; }
+  $("copyBtn").disabled = true;
+  const r = await post("/api/links", {shareUrl: state.shareText, parentFid: state.parentFid, fids});
+  $("copyBtn").disabled = false;
+  if(!r || r.error || !r.links || !r.links.length){ toast("取直链失败：" + ((r && r.error) || "空结果")); return; }
+  state.links = r.links;
+  $("dlgBody").innerHTML = r.links.map((l,i)=>`
+    <div class="linkrow">
+      <div class="linkrow-name">
+        <svg class="ic sm" style="color:var(--text-3)"><use href="#i-link"/></svg>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l.name||("文件 "+(i+1)))}</span>
+        <button class="btn ghost" data-copy="${i}">复制</button>
+      </div>
+      <div class="linkrow-url" title="${esc(l.url)}">${esc(l.url)}</div>
+    </div>`).join("");
+  $("linkModal").classList.add("show");
+};
+$("dlgBody").onclick = e=>{
+  const b = e.target.closest("[data-copy]"); if(!b) return;
+  copyText(state.links[+b.dataset.copy].url);
+};
+$("copyAll").onclick = ()=>copyText(state.links.map(l=>l.url).join("\n"));
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); toast("已复制"); }
+  catch{
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); toast("已复制");
+  }
+}
+$("dlgClose").onclick = $("dlgOk").onclick = ()=>$("linkModal").classList.remove("show");
+$("linkModal").onclick = e=>{ if(e.target.id === "linkModal") $("linkModal").classList.remove("show"); };
+
+/* ---------- 保存位置（已锁定，仅展示） ---------- */
+async function loadSettings(){
+  const s = await api("/api/settings");
+  if(!s || s.error) return;
+  state.subdir = "";                       // 锁定：根目录固定，不存在自定义子目录
+  state.root = s.resolved || s.root || "";
+  const shown = s.displayRoot || state.root || "";
+  state.savePathShown = shown;
+  const hint = $("saveDirHint");
+  if(hint) hint.innerHTML = `<code style="font-family:var(--mono)">${esc(shown)}</code>`;
+  const pt = $("savePathText");
+  if(pt) pt.textContent = shown;
+}
+
+/* ---------- 任务 ---------- */
+const STATUS_TEXT = {queued:"排队中", running:"下载中", done:"已完成", failed:"失败", canceled:"已取消", paused:"已暂停"};
+function statusOf(t){ return t.paused && t.status==="running" ? "paused" : t.status; }
+function renderTasks(){
+  const list = $("taskList"), empty = $("taskEmpty");
+  let rows = state.tasks.slice();
+  if(state.filter === "active") rows = rows.filter(t=>["running","queued"].includes(t.status));
+  if(state.filter === "done") rows = rows.filter(t=>t.status === "done");
+  if(state.filter === "failed") rows = rows.filter(t=>["failed","canceled"].includes(t.status));
+  $("taskCount").textContent = rows.length;
+  if(!rows.length){
+    list.innerHTML = ""; empty.classList.remove("hidden");
+    const titles = {all:"暂无下载任务", active:"没有正在下载的任务", done:"还没有已完成的任务", failed:"没有被跳过或失败的任务"};
+    const hints = {
+      all:"在「下载」页解析链接并选择文件后，任务会出现在这里",
+      active:"所有任务都已结束，可以看看「已完成」里的文件",
+      done:"下载完成后会归到这里，文件也能在「文件」页找到",
+      failed:"任务都正常，没有失败记录",
+    };
+    empty.querySelector("b").textContent = titles[state.filter] || "没有符合条件的任务";
+    empty.querySelector("p").textContent = hints[state.filter] || "换个筛选条件看看";
+    return;
+  }
+  empty.classList.add("hidden");
+  list.innerHTML = rows.map(t=>{
+    const st = statusOf(t);
+    const pct = Math.max(0, Math.min(100, Number(t.percent)||0));
+    const slots = 20;
+    const isBt = !!t.torrent;
+    const links = Number(t.links)||0, threads = Number(t.threads)||0;
+    // conns = 后端上报的**真实在飞连接数**；拿 links（直链条数）当连接数会永远是 0
+    const conns = Number(t.conns)||0, seeders = Number(t.seeders)||0;
+    // HTTP 任务按「线程占用」画；BT 任务没有线程概念，直接按连接数画（8 个连接一格）
+    const filled = isBt
+      ? (st === "running" ? Math.min(slots, Math.max(1, Math.round(conns / 8))) : (st === "done" ? slots : 0))
+      : (st === "done" ? slots : Math.min(slots, Math.round(conns * slots / Math.max(threads, 1))));
+    const lanes = Array.from({length:slots}, (_,i)=>`<i class="lane ${i<filled?"on":""}"></i>`).join("");
+    // 分母 = 本任务**实得**的并发（单任务时就是 512；多任务时按任务数分摊总数 512），
+    // 分子 = 后端上报的真实在飞连接数。原来是死写「0/512」——worker 领活 ≠ 连接已建立。
+    const allot = Number(t.threads)||0;
+    // 全局上限由后端统一控制（所有任务共享），超出的连接会被排队，
+    // 所以「xxx/512」里的 xxx 一般到不了 512 —— 这不是没吃满，而是被账号配额挡住了。
+    const totalConns = Number(t.totalConns)||0;
+    // 自适应：被账号限速时后端会把全局上限往下调，这时要明说是「临时降档」，
+    // 否则用户看到 xxx/512 永远上不去会以为是 bug。
+    const connCap = Number(t.connCap)||0;
+    const shrunk = connCap && totalConns && totalConns < connCap;
+    // 服务端彻底拒连时会整队冷却：这时在飞一定是 0，不解释清楚用户会以为卡死。
+    const cooling = Number(t.cooling)||0;
+    const shareNote = totalConns
+      ? (cooling
+          ? `（服务端连续拒连，已暂停发放新连接 ${cooling} 秒，等账号的惩罚窗口过去；到点自动重试，进度不会丢）`
+          : (shrunk
+              ? `（服务端在拒绝新连接，全局上限已自适应降到 ${totalConns} 条；连接建得起来后会自动升回 ${connCap} 条）`
+              : `（全局上限 ${totalConns} 条，所有任务共享）`))
+      : "";
+    const laneText = isBt
+      ? (st === "done" ? `${seeders} 做种` : `${conns} 连接 · ${seeders} 做种`)
+      : (st === "running"
+          ? (cooling ? `冷却 ${cooling}s · 到期自动重试` : `${conns}/${allot} 连接${shrunk ? " · 降档" : ""}`)
+          : (st === "paused"
+              // 暂停 = 本轮已干净停下，名额让给了排队任务；继续时从断点重新起一轮。
+              ? "已暂停 · 继续后从断点续传"
+              : (st === "queued" ? "等待名额" : (st === "done" ? "已完成" : "—"))));
+    // 磁力速度由后端给「KB/s / MB/s」带单位的串，直链任务仍是纯数字（前端补 MB/s）
+    const speedUnit = String(t.speed||"").includes("/") ? "" : " MB/s";
+    const speed = st === "running" && !t.paused && t.speed ? `${t.speed}${speedUnit}` : "—";
+    const actions = [];
+    // 暂停后 statusOf 会把状态映射成 paused，原来只判 running，按钮当场消失，
+    // 于是「暂停」变成单向操作，只能取消不能继续。paused 也必须给这个按钮。
+    if(st === "running" || st === "paused") actions.push(`<button class="iconbtn" data-act="pause" data-id="${t.id}" aria-label="${t.paused?"继续":"暂停"}" title="${t.paused?"继续下载":"暂停"}"><svg class="ic"><use href="#${t.paused?"i-play":"i-pause"}"/></svg></button>`);
+    if(["running","queued"].includes(t.status)) actions.push(`<button class="iconbtn danger" data-act="cancel" data-id="${t.id}" aria-label="取消"><svg class="ic"><use href="#i-x"/></svg></button>`);
+    else actions.push(`<button class="iconbtn danger" data-act="remove" data-id="${t.id}" aria-label="删除"><svg class="ic"><use href="#i-trash"/></svg></button>`);
+    // 失败 / 已取消：给一个「重新开始」——沿用原目标路径，断点续传，不用重新挑文件。
+    // 磁盘上还留着 .geziresume 与 .geziparts，重开会从上次停的地方接着下。
+    if(t.status === "failed" || t.status === "canceled")
+      actions.unshift(`<button class="iconbtn" data-act="restart" data-id="${t.id}" aria-label="重新开始" title="重新开始（从断点续传，不重下）"><svg class="ic"><use href="#i-play"/></svg></button>`);
+    const err = t.status === "failed" && t.message ? `<div class="task-err" title="${esc(t.message)}">${esc(t.message)}</div>` : "";
+    return `<div class="task-item">
+      <div class="task-top">
+        <span class="dot ${st}"></span>
+        <span class="task-name" title="${esc(t.name + (t.subdir ? " · 保存到 " + t.subdir : ""))}">${esc(t.name)}</span>
+        <span class="task-speed num">${esc(speed)}</span>
+        <span class="task-state">${STATUS_TEXT[st] || st}</span>
+        <div class="task-actions">${actions.join("")}</div>
+      </div>
+      <div class="task-bottom">
+        <div class="lanes">${lanes}</div>
+        <span class="lane-text num" title="${esc(st==="running" ? "当前真实建立的连接 / 本任务可用并发" + shareNote : "")}">${laneText}</span>
+        <div class="bar ${t.status==="failed"?"fail":""}"><i style="width:${pct}%"></i></div>
+        <div class="task-meta">
+          <span class="done-text">${isBt && !t.total ? esc(t.phase || "等待元数据") : `${fmt(t.done)} / ${fmt(t.total)}`}</span>
+          <span class="pct num">${pct.toFixed(1)}%</span>
+        </div>
+      </div>${err}
+    </div>`;
+  }).join("");
+}
+$("taskList").onclick = async e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const {act, id} = b.dataset;
+  if(act === "pause"){
+    const t = state.tasks.find(x=>x.id===id);
+    await post(`/api/task/${id}/pause`, {paused: !(t && t.paused)});
+  } else if(act === "cancel"){
+    await post(`/api/task/${id}/cancel`, {});
+  } else if(act === "restart"){
+    const r = await post(`/api/task/${id}/restart`, {});
+    toast(r && r.error ? r.error : "已重新开始，从断点续传");
+  } else if(act === "remove"){
+    await api(`/api/task/${id}`, {method:"DELETE"});
+  }
+  loadTasks();
+};
+$("pauseAllBtn").onclick = async ()=>{
+  const anyRunning = state.tasks.some(t=>t.status==="running" && !t.paused);
+  const r = await post("/api/tasks/pause", {paused: anyRunning});
+  toast(anyRunning ? "已暂停全部任务" : "已继续全部任务");
+  loadTasks();
+};
+$("clearDoneBtn").onclick = async ()=>{
+  const done = state.tasks.filter(t=>["done","failed","canceled"].includes(t.status));
+  if(!done.length){ toast("没有可清理的任务"); return; }
+  for(const t of done) await api(`/api/task/${t.id}`, {method:"DELETE"});
+  toast(`已清理 ${done.length} 条`);
+  loadTasks();
+};
+async function loadTasks(){
+  const ts = await api("/api/tasks");
+  if(Array.isArray(ts)){
+    state.tasks = ts;
+    const running = ts.filter(t=>t.status==="running"||t.status==="queued").length;
+    const badge = $("taskBadge");
+    badge.textContent = running; badge.classList.toggle("show", running>0);
+    const anyRunning = ts.some(t=>t.status==="running" && !t.paused);
+    $("pauseAllBtn").textContent = anyRunning ? "全部暂停" : "全部继续";
+    $("pauseAllBtn").classList.toggle("hidden", !ts.some(t=>t.status==="running"));
+    if(state.page === "tasks") renderTasks();
+  }
+}
+
+/* ---------- 已完成文件 ---------- */
+async function loadFiles(){
+  const fs = await api("/api/files");
+  const list = $("filesList"), empty = $("filesEmpty");
+  if(!Array.isArray(fs) || !fs.length){
+    list.innerHTML = ""; empty.classList.remove("hidden"); $("filesCount").textContent = "0 个文件";
+    return;
+  }
+  empty.classList.add("hidden");
+  $("filesCount").textContent = fs.length + " 个文件";
+  list.innerHTML = fs.map(f=>{
+    const ic = fileIcon(f.name);
+    const rel = f.path || f.name;
+    const url = "/api/file/" + rel.split("/").map(encodeURIComponent).join("/");
+    const folder = rel.includes("/") ? rel.slice(0, rel.lastIndexOf("/")) : "";
+    return `<div class="fitem">
+      <svg class="ico" style="color:${ic.color};stroke:currentColor;fill:none"><use href="#${ic.id}"/></svg>
+      <div class="fitem-main">
+        <div class="fitem-name" title="${esc(rel)}">${esc(f.name)}</div>
+        <div class="fitem-sub">${folder ? esc(folder) + " · " : ""}${fmt(f.size)} · ${esc(f.mtime||"")}</div>
+      </div>
+      <a class="btn secondary" href="${url}" download>下载</a>
+    </div>`;
+  }).join("");
+}
+$("reloadFiles").onclick = ()=>{ loadFiles(); toast("已刷新"); };
+
+/* ---------- 设置 ---------- */
+$("threadsInput").value = state.threads;
+$("threadsInput").onchange = ()=>{
+  let v = parseInt($("threadsInput").value, 10);
+  if(!v || v < 1) v = 1; if(v > 512) v = 512;
+  state.threads = v; $("threadsInput").value = v;
+  localStorage.setItem("gezi-threads-v2", v); toast("已保存，默认 " + v + " 线程");
+};
+(function(){
+  const t = parseInt(localStorage.getItem("gezi-threads-v2"), 10);
+  if(t && t >= 1 && t <= 512){ state.threads = t; $("threadsInput").value = t; }
+})();
+$("logBtn").onclick = async ()=>{
+  const box = $("logBox");
+  if(box.classList.contains("show")){ box.classList.remove("show"); return; }
+  box.textContent = "加载中…"; box.classList.add("show");
+  const txt = await api("/api/log");
+  box.textContent = typeof txt === "string" ? txt : JSON.stringify(txt, null, 2);
+  box.scrollTop = box.scrollHeight;
+};
+$("refreshBtn").onclick = ()=>{ loadTasks(); loadFiles(); loadCreds(); toast("已刷新"); };
+
+/* ---------- 启动 ---------- */
+const BUILD_VER = "2026-12-07 03:24";
+(function(){ const el = $("verText"); if(el) el.textContent = BUILD_VER + "（无缓存）"; })();
+renderTips();
+loadCreds(); loadTasks(); loadFiles(); loadSettings();
+(function initRoute(){
+  const p = new URLSearchParams(location.search).get("p");
+  if(p && document.getElementById("page-" + p)) go(p);
+})();
+setInterval(loadTasks, 1500);
+setInterval(()=>{ if(state.page === "files") loadFiles(); }, 5000);
+window.addEventListener("load", ()=>{ placeSeg(); placeFilter(); });
+</script>
+</body>
+</html>

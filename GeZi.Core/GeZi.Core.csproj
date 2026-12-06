@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>GeZi.Core</AssemblyName>
+    <RootNamespace>GeZi.Core</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>SYSLIB0014;CS0618;CA1416;CA5350;CA5351</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Compat/Net48Shims.cs" Link="Net48Shims.cs" />
+    <!-- Windows 专属辅助：WebView2 注册表检测 / SHFileOperation 回收站。
+         Linux 上无意义，且无其他代码引用（已全仓确认），验证阶段排除。 -->
+    <Compile Remove="Support/WebView2Runtime.cs" />
+    <Compile Remove="Support/RecycleBin.cs" />
+  </ItemGroup>
+</Project>

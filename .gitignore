@@ -1,0 +1,25 @@
+# 构建产物
+bin/
+obj/
+artifacts/
+publish/
+
+# 用户数据与运行时文件（绝不入库）
+data/
+downloads/
+*.db
+*.log
+*.out
+core
+*.core
+*.dump
+
+# 凭证与密钥
+secret.key
+*.key
+
+# IDE / 系统
+.vs/
+.idea/
+*.user
+.DS_Store

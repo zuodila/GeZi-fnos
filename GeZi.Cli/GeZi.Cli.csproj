@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <AssemblyName>gezi</AssemblyName>
+    <RootNamespace>GeZi.Cli</RootNamespace>
+    <NoWarn>SYSLIB0014;CS0618;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../GeZi.DownloadEngine/GeZi.DownloadEngine.csproj" />
+    <ProjectReference Include="../GeZi.Core/GeZi.Core.csproj" />
+    <ProjectReference Include="../GeZi.Providers/GeZi.Providers.csproj" />
+  </ItemGroup>
+</Project>

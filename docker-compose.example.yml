@@ -1,0 +1,42 @@
+# GeZi 飞牛版 —— 部署 compose 模板
+# 用法：复制为 docker-compose.yml，把两处「你的下载目录」改成 NAS 上的真实路径，再
+#   docker compose up -d --build
+services:
+  gezi:
+    image: gezi-fnos:net8
+    build: .
+    container_name: gezi
+    restart: unless-stopped
+    # host 网络：容器直接使用宿主机端口与网络栈。
+    # 好处：BT 监听端口直通、容器内访问局域网直链源（alist 等）无 NAT 问题。
+    # 若不放心 host 网络，可改 bridge + ports 映射 8139/51413，但 BT 连通性会变差。
+    network_mode: host
+    volumes:
+      # 凭证数据库、日志、Transmission 配置（必须持久化，否则容器重建丢账号）
+      - ./data:/app/data
+      # 下载目录：把「你的下载目录」换成 NAS 真实路径，例如 /vol1/downloads
+      - /你的下载目录:/app/downloads
+    environment:
+      - TZ=Asia/Shanghai
+      # Web 监听地址与端口
+      - ASPNETCORE_URLS=http://0.0.0.0:8139
+      # 凭证加密密钥位置：必须落在 data 卷内！
+      # 否则容器重建后密钥更换，已保存的 Cookie/Token 全部解不开。
+      - GEZI_SECRET_KEY_FILE=/app/data/secret.key
+      # 下载目录的宿主机路径（界面展示用），与上面的 volumes 保持一致
+      - GEZI_DOWNLOADS_HOST=/你的下载目录
+      # 站点访问口令（HTTP Basic Auth）。暴露到局域网/公网务必设置！
+      # 留空则不加密。也可以拆成 GEZI_AUTH_USER / GEZI_AUTH_PASS 两个变量。
+      - GEZI_AUTH=用户名:密码
+      # ---- 以下为可选调优 ----
+      # 同时下载的任务数（其余自动排队），默认 1
+      # - GEZI_MAX_JOBS=1
+      # 全局连接上限（所有任务共享），默认 600
+      # - GEZI_TOTAL_CONNS=600
+      # 降速自愈阈值 KB/s，跌破自动换新直链，默认 1536
+      # - GEZI_HEAL_FLOOR_KB=1536
+      # 分片级调试日志，排障时打开
+      # - GEZI_DEBUG=1
+      # 需要容器走代理时取消注释（直链源在境外时）
+      # - HTTP_PROXY=http://代理地址:端口
+      # - HTTPS_PROXY=http://代理地址:端口
